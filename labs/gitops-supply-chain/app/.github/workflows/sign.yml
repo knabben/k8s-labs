@@ -1,0 +1,49 @@
+name: sign
+
+on:
+  workflow_call:
+    inputs:
+      # image-id is the OCI image hash from the registry
+      image-id:
+        required: true
+        type: string
+      # image-id is the OCI image hash from the registry
+      image-name:
+        required: true
+        type: string
+
+env:
+  TRIVY_VEX: ./cves/cve-medium.json
+  SBOM_FILE: 'sbom.${{ inputs.image-id }}.json'
+
+jobs:
+  scan-sign:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      # Trivy vulnerability scanner with SBOM local generation
+      - name: Run Trivy vulnerability scanner
+        id: scan
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          image-ref: ${{ inputs.image-name }}@${{ inputs.image-id }}
+          format: cyclonedx
+          ignore-unfixed: true
+          vuln-type: os,library
+          severity: CRITICAL,HIGH
+          scanners: 'vuln'
+          output: ${{ env.SBOM_FILE }}
+
+      - name: Install Cosign
+        uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
+      - name: Attest the SBOM, keyless
+        id: sign
+        run: |
+          cosign attest \
+            --predicate ${{ env.SBOM_FILE }} \
+            --yes \
+            --type cyclonedx \
+            --new-bundle-format=false \
+            ${{ inputs.image-name }}@${{ inputs.image-id }}
