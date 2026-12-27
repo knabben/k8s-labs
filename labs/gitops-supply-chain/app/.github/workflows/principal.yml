@@ -71,3 +71,4 @@ jobs:
     with:
       image-id: ${{ needs.build.outputs.IMAGE_ID }}
       image-name: ${{ needs.prepare.outputs.IMAGE_NAME}}
+      manifests-ref: ${{ needs.build.outputs.MANIFESTS_REF }}

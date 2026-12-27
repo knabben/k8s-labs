@@ -26,12 +26,17 @@ on:
       IMAGE_ID:
         description: "Registry OCI image identifier"
         value: ${{ jobs.buildnpush.outputs.IMAGE_ID }}
+      # repository@digest of the pushed manifests
+      MANIFESTS_REF:
+        description: "OCI artifact with the manifests"
+        value: ${{ jobs.buildnpush.outputs.MANIFESTS_REF }}
 
 jobs:
   buildnpush:
     runs-on: ubuntu-latest
     outputs:
       IMAGE_ID: ${{ steps.buildnpush.outputs.digest }}
+      MANIFESTS_REF: ${{ steps.manifests.outputs.ref }}
     steps:
       - name: Set up QEMU
         uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1 # v4.4.0
@@ -67,11 +72,14 @@ jobs:
 
       # push tag to OCI registry
       - name: Push manifests
+        id: manifests
         run: |
-          flux push artifact $OCI_REPO:$(git rev-parse --short HEAD) \
+          REF=$(flux push artifact $OCI_REPO:$(git rev-parse --short HEAD) \
             --path="./deploy" \
             --source="$(git config --get remote.origin.url)" \
-            --revision="$(git branch --show-current)@sha1:$(git rev-parse HEAD)"
+            --revision="$(git branch --show-current)@sha1:$(git rev-parse HEAD)" \
+            --output json | jq -er '.repository + "@" + .digest')
+          echo "ref=${REF}" >> "$GITHUB_OUTPUT"
 
       - name: Deploy manifests
         run: |

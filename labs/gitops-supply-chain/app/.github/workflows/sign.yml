@@ -11,6 +11,10 @@ on:
       image-name:
         required: true
         type: string
+      # manifests-ref is the OCI artifact with the manifests, as repository@digest
+      manifests-ref:
+        required: true
+        type: string
 
 env:
   TRIVY_VEX: ./cves/cve-medium.json
@@ -46,4 +50,18 @@ jobs:
             --yes \
             --type cyclonedx \
             --new-bundle-format=false \
+            --use-signing-config=false \
             ${{ inputs.image-name }}@${{ inputs.image-id }}
+
+      # Same format as the attestation: cosign looks for one format per image
+      - name: Sign the image, keyless
+        run: |
+          cosign sign \
+            --yes \
+            --new-bundle-format=false \
+            --use-signing-config=false \
+            ${{ inputs.image-name }}@${{ inputs.image-id }}
+
+      # Flux verifies this signature before it applies the manifests
+      - name: Sign the manifests, keyless
+        run: cosign sign --yes ${{ inputs.manifests-ref }}
