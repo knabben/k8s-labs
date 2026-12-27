@@ -1,23 +1,32 @@
 # Kubernetes Labs
 
-The goal of this repo is to archive notes and comments about all Kubernetes components, inspired by the
-TGIK grokking Kubernetes series. These notes are a compilation of official documentation, source code comments,
-lectures and events and any related material with the topic in discussion.
+Hands-on labs and deep dives on Kubernetes and AI, revived for 2027.
 
-NOTE: This jupyter notebook on root contains a few analysis functions based on process mining techniques 
-to help understand and dig deeper into the Kubernetes source code.
+Each lab is small and runs on a single machine. The deep dives look at what
+happens underneath: runtimes, sandboxes, scheduling, networking, and what
+changes when the workload is an AI agent or a model.
 
-*To simplify no informer or callbacks initiators are tracked, it still possible to abstract the
-API machinery and map the react functions in each of the events.*
+## Labs
 
-## Topics
+| Lab | Topic | Status |
+| --- | --- | --- |
+| gVisor | One image on runc and runsc | Coming soon |
 
-* [Security](CKS/README.md)
-* [Persistent Volume](persistent-volume/README.md)
-* [Scheduler](scheduler/README.md)
-* [Networking](networking/README.md)
-* [Cluster](cluster/README.md) 
+## Archive
 
-## References
+| Folder | Contents | Status |
+| --- | --- | --- |
+| [certification/](certification/README.md) | Original notes, scripts | **Deprecated** |
 
-[Process Mining](https://www.amazon.com/Primer-Process-Mining-SpringerBriefs-Information/dp/3030418189/ref=sr_1_1?dchild=1&keywords=a+primer+on+process+mining&qid=1601772470&sr=8-1)
+The archive covers CKS study material, networking, storage, scheduling and a
+cluster built by hand. It is kept for reference and targets older Kubernetes
+versions.
+
+## Linting
+
+`make lint` runs markdownlint and ShellCheck, the same checks as CI. It skips
+`certification/`.
+
+## License
+
+[Apache 2.0](LICENSE)
