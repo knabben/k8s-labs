@@ -9,7 +9,7 @@ Require docker
 Set Shell "bash"
 Set FontSize 20
 Set Width 1200
-Set Height 700
+Set Height 400
 Set TypingSpeed 40ms
 Set WaitTimeout 60s
 
